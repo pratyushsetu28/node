@@ -5,6 +5,9 @@ const bcrypt = require('bcryptjs');
 const dbConnection = require('./database');
 const { body, validationResult } = require('express-validator');
 
+if (!process.env.SESSION_KEYS || process.env.SESSION_KEYS.split(',').length < 2 || process.env.SESSION_KEYS.split(',').some(key => key.trim().length < 32)) {
+    throw new Error('Configure SESSION_KEYS with at least two independent random strings of 32+ characters.');
+}
 const app = express();
 app.use(express.urlencoded({extended:false}));
 
@@ -15,7 +18,7 @@ app.set('view engine','ejs');
 // APPLY COOKIE SESSION MIDDLEWARE
 app.use(cookieSession({
     name: 'session',
-    keys: ['key1', 'key2'],
+    keys: process.env.SESSION_KEYS.split(','),
     maxAge:  3600 * 1000 // 1hr
 }));
 
